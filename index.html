@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AtomicLab · Refugio estudiantil de química</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;700;900&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0;border:0;}
+html{scroll-behavior:smooth;line-height:1.5;-webkit-text-size-adjust:100%;}
+body{font-family:'IBM Plex Sans',sans-serif;background:#050505;color:#fff;min-height:100vh;overflow-x:hidden;}
+button{cursor:pointer;font-family:inherit;background:none;border:none;color:inherit;}
+input,textarea{font-family:inherit;}
+img,svg,canvas{display:block;}
+ul,ol{list-style:none;}
+
+/* ===== CSS VARIABLES ===== */
+:root{
+  --bg:#050505;--bg2:#0a0a0a;--card:#0d0d0d;--border:#1f1f1f;
+  --primary:#00FF66;--primary-fg:#000;--accent:#00F0FF;
+  --muted:#a0a0a0;--destructive:#ff4444;
+  --glow:0,255,102;--radius:6px;
+  --font-head:'Chivo',sans-serif;--font-mono:'JetBrains Mono',monospace;
+}
+
+/* ===== UTILITIES ===== */
+.font-head{font-family:var(--font-head);}
+.font-mono{font-family:var(--font-mono);}
+.text-primary{color:var(--primary);}
+.text-muted{color:var(--muted);}
+.text-accent{color:var(--accent);}
+.text-glow{text-shadow:0 0 20px rgba(var(--glow),.6);}
+.box-glow{box-shadow:0 0 24px rgba(var(--glow),.25);}
+.hidden{display:none!important;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+::selection{background:var(--primary);color:#000;}
+
+/* ===== NAVBAR ===== */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:60px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;transition:all .3s;
+}
+#navbar.scrolled{background:rgba(5,5,5,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:900;font-size:1.2rem;letter-spacing:-.03em;}
+.nav-logo svg{transition:transform .5s;}
+.nav-logo:hover svg{transform:rotate(90deg);}
+.nav-links{display:flex;gap:28px;}
+.nav-links button{font-size:.875rem;font-weight:500;color:var(--muted);transition:color .2s;}
+.nav-links button:hover{color:var(--primary);}
+.nav-controls{display:flex;gap:8px;align-items:center;}
+.nav-btn{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:.75rem;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.1em;transition:all .2s;}
+.nav-btn:hover{border-color:var(--primary);color:var(--primary);}
+.nav-icon-btn{padding:7px;border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.nav-icon-btn:hover{border-color:var(--primary);color:var(--primary);}
+#mobile-menu-btn{display:none;}
+#mobile-nav{display:none;flex-direction:column;gap:4px;padding:12px 24px;background:rgba(5,5,5,.95);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);}
+#mobile-nav button{text-align:left;padding:10px 0;color:var(--muted);font-size:.9rem;}
+#mobile-nav button:hover{color:var(--primary);}
+
+/* ===== SECTIONS ===== */
+section{padding:96px 24px;scroll-margin-top:60px;}
+.section-inner{max-width:1200px;margin:0 auto;}
+.section-title{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;letter-spacing:-.03em;}
+.section-desc{color:var(--muted);margin-top:12px;max-width:600px;line-height:1.7;}
+.section-head{margin-bottom:40px;}
+
+/* ===== HERO ===== */
+#hero{
+  min-height:100vh;display:flex;align-items:center;padding-top:80px;
+  position:relative;overflow:hidden;
+}
+.hero-bg-img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.25;z-index:0;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(5,5,5,.9) 0%,rgba(5,5,5,.7) 100%);z-index:1;}
+.hero-glow1{position:absolute;top:-120px;left:-120px;width:400px;height:400px;border-radius:50%;background:rgba(0,255,102,.12);filter:blur(80px);z-index:1;}
+.hero-glow2{position:absolute;bottom:0;right:0;width:400px;height:400px;border-radius:50%;background:rgba(0,240,255,.1);filter:blur(80px);z-index:1;}
+.hero-content{position:relative;z-index:2;max-width:1200px;margin:0 auto;width:100%;padding:0 24px;}
+.hero-tag{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.2em;color:var(--primary);margin-bottom:24px;}
+.hero-title{font-family:var(--font-head);font-size:clamp(3.5rem,10vw,6.5rem);font-weight:900;letter-spacing:-.05em;line-height:1;margin-bottom:24px;}
+.hero-sub{max-width:560px;color:var(--muted);font-size:1.05rem;line-height:1.75;margin-bottom:40px;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:64px;}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--primary);color:#000;font-weight:700;
+  padding:14px 28px;border-radius:0;transition:all .2s;
+  box-shadow:0 0 24px rgba(var(--glow),.3);
+}
+.btn-primary:hover{background:rgba(0,255,102,.85);transform:translateY(-1px);}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid var(--primary);color:var(--primary);
+  font-family:var(--font-mono);font-size:.875rem;
+  padding:14px 28px;border-radius:0;transition:all .2s;
+}
+.btn-outline:hover{background:rgba(0,255,102,.08);}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);max-width:700px;border:1px solid var(--border);}
+.hero-stat{padding:20px;background:var(--bg);}
+.hero-stat+.hero-stat{border-left:1px solid var(--border);}
+.hero-stat-num{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;color:var(--primary);}
+.hero-stat-label{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-top:4px;}
+
+/* ===== ATOM SIMULATOR ===== */
+#sim{background:var(--bg);}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+.sim-canvas-wrap{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;width:100%;}
+.sim-canvas-bg{position:absolute;inset:0;border-radius:50%;border:1px solid var(--border);background:rgba(0,0,0,.6);overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.8);}
+#atom-canvas{width:100%;height:100%;}
+.sim-info-badge{position:absolute;bottom:16px;left:16px;font-family:var(--font-mono);font-size:.7rem;color:var(--primary);background:rgba(0,0,0,.7);padding:8px 12px;border-radius:4px;}
+.sim-controls{display:flex;flex-direction:column;gap:24px;}
+.sim-el-name{font-family:var(--font-head);font-size:2.5rem;font-weight:900;}
+.sim-el-badge{display:inline-block;padding:4px 10px;font-family:var(--font-mono);font-size:.75rem;border-radius:3px;margin-top:4px;}
+.sim-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);}
+.sim-stat{background:var(--bg2);padding:12px;text-align:center;}
+.sim-stat+.sim-stat{border-left:1px solid var(--border);}
+.sim-stat-val{font-family:var(--font-head);font-size:1.4rem;font-weight:900;color:var(--primary);}
+.sim-stat-lbl{font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:2px;}
+.control-label{font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px;}
+.view-btns{display:flex;gap:8px;}
+.view-btn{padding:8px 16px;font-size:.875rem;font-family:var(--font-mono);border:1px solid var(--border);color:var(--muted);transition:all .2s;border-radius:2px;}
+.view-btn.active,.view-btn:hover{border-color:var(--primary);color:var(--primary);background:rgba(0,255,102,.06);}
+input[type=range]{width:100%;accent-color:var(--primary);height:4px;}
+.quick-els{display:flex;flex-wrap:wrap;gap:8px;}
+.quick-el{width:44px;height:44px;font-family:var(--font-mono);font-size:.875rem;border:1px solid var(--border);color:var(--muted);transition:all .2s;border-radius:2px;}
+.quick-el:hover{border-color:var(--primary);color:var(--primary);transform:scale(1.1);}
+.quick-el.active{border-color:var(--primary);color:var(--primary);box-shadow:0 0 16px rgba(var(--glow),.3);}
+
+/* ===== PERIODIC TABLE ===== */
+#table{background:rgba(255,255,255,.01);}
+.table-legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:24px;}
+.legend-item{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:.7rem;color:var(--muted);}
+.legend-dot{width:12px;height:12px;border-radius:2px;flex-shrink:0;}
+.periodic-wrap{overflow-x:auto;padding-bottom:16px;}
+.periodic-grid{display:grid;grid-template-columns:repeat(18,1fr);grid-auto-rows:1fr;gap:2px;min-width:760px;}
+.el-cell{
+  aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid transparent;border-radius:2px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s;position:relative;background:rgba(13,13,13,.8);
+}
+.el-cell:hover{transform:scale(1.25);z-index:10;}
+.el-num{font-size:7px;opacity:.6;line-height:1;font-family:var(--font-mono);}
+.el-sym{font-family:var(--font-head);font-weight:700;font-size:clamp(8px,1.2vw,13px);line-height:1.1;}
+
+/* Element Modal */
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+}
+.modal-box{
+  background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:32px;max-width:480px;width:100%;position:relative;
+  max-height:90vh;overflow-y:auto;
+}
+.modal-close{position:absolute;top:12px;right:12px;color:var(--muted);transition:color .2s;padding:4px;}
+.modal-close:hover{color:var(--primary);}
+.modal-el-header{display:flex;gap:20px;align-items:flex-start;margin-bottom:24px;}
+.modal-el-box{
+  width:80px;height:80px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;border:1px solid;border-radius:6px;flex-shrink:0;
+}
+.modal-el-n{font-size:.75rem;opacity:.7;}
+.modal-el-s{font-family:var(--font-head);font-weight:900;font-size:2rem;}
+.modal-el-name{font-family:var(--font-head);font-size:1.5rem;font-weight:700;}
+.modal-el-cat{display:inline-block;padding:4px 10px;font-family:var(--font-mono);font-size:.7rem;border-radius:3px;margin-top:6px;}
+.modal-props{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);margin-bottom:20px;}
+.modal-prop{padding:12px;background:var(--bg2);}
+.modal-prop+.modal-prop{border-left:1px solid var(--border);}
+.modal-prop:nth-child(3),.modal-prop:nth-child(4){border-top:1px solid var(--border);}
+.modal-prop-lbl{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);}
+.modal-prop-val{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-top:2px;}
+.modal-cfg{margin-bottom:20px;}
+.modal-cfg-lbl{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;}
+.modal-cfg-val{font-family:var(--font-mono);color:var(--primary);}
+.btn-simulate{
+  width:100%;background:var(--primary);color:#000;font-weight:700;
+  padding:14px;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;
+}
+.btn-simulate:hover{background:rgba(0,255,102,.85);}
+
+/* ===== CONCEPTS ===== */
+#concepts{background:var(--bg);}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.filter-btn{
+  padding:8px 16px;font-size:.8rem;font-family:var(--font-mono);
+  border:1px solid var(--border);color:var(--muted);border-radius:2px;
+  transition:all .2s;
+}
+.filter-btn:hover{border-color:var(--primary);color:var(--primary);}
+.filter-btn.active{border-color:var(--primary);color:var(--primary);background:rgba(0,255,102,.08);}
+.filter-btn.active-branch{border-color:var(--accent);color:var(--accent);background:rgba(0,240,255,.08);}
+.concepts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:32px;}
+.concept-card{
+  background:var(--card);border:1px solid var(--border);border-radius:6px;
+  padding:20px;cursor:pointer;transition:all .2s;
+}
+.concept-card:hover{border-color:rgba(0,255,102,.4);transform:translateY(-2px);}
+.concept-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.concept-level-badge{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border-radius:2px;}
+.concept-branch{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px;}
+.concept-title{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:8px;}
+.concept-body{font-size:.875rem;color:var(--muted);line-height:1.65;overflow:hidden;max-height:60px;transition:max-height .3s;}
+.concept-body.expanded{max-height:400px;}
+.concept-toggle{font-family:var(--font-mono);font-size:.75rem;color:var(--primary);margin-top:10px;}
+
+/* ===== VIRTUAL LAB ===== */
+#lab{background:rgba(255,255,255,.01);}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;}
+.exp-card{
+  background:var(--card);border:1px solid var(--border);border-radius:6px;
+  padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;text-align:left;
+}
+.exp-card:hover{transform:translateY(-3px);}
+.exp-glow{position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;filter:blur(30px);opacity:.15;transition:opacity .2s;}
+.exp-card:hover .exp-glow{opacity:.35;}
+.exp-card svg{margin-bottom:16px;}
+.exp-level{display:inline-block;font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;padding:3px 8px;border-radius:2px;margin-bottom:12px;}
+.exp-title{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:8px;}
+.exp-eq{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);}
+
+/* Lab Modal */
+.lab-modal-title{font-family:var(--font-head);font-size:1.4rem;font-weight:700;margin-bottom:4px;padding-right:32px;}
+.lab-modal-eq{font-family:var(--font-mono);font-size:.8rem;margin-bottom:20px;}
+.reaction-viz{
+  height:140px;border-radius:6px;border:1px solid var(--border);background:#000;
+  overflow:hidden;position:relative;margin-bottom:16px;display:flex;align-items:flex-end;
+}
+.reaction-liquid{width:100%;transition:height 1.5s ease;border-radius:0 0 6px 6px;}
+.reaction-status{position:absolute;top:10px;left:12px;font-family:var(--font-mono);font-size:.7rem;}
+.bubbles-container{position:absolute;bottom:0;left:0;right:0;height:100%;pointer-events:none;overflow:hidden;}
+.bubble{
+  position:absolute;bottom:0;width:8px;height:8px;border-radius:50%;
+  animation:rise 1.6s ease-in infinite;opacity:.8;
+}
+@keyframes rise{from{transform:translateY(0);opacity:.8;}to{transform:translateY(-150px);opacity:0;}}
+.run-btn{
+  width:100%;background:var(--primary);color:#000;font-weight:700;
+  padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-bottom:20px;transition:all .2s;
+}
+.run-btn:hover{background:rgba(0,255,102,.85);}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;}
+.lab-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.lab-detail-section-title{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.lab-list{display:flex;flex-direction:column;gap:6px;}
+.lab-list li{font-size:.875rem;color:var(--muted);display:flex;gap:8px;}
+.lab-list li::before{content:"·";color:var(--primary);}
+.lab-ol li{font-size:.875rem;color:var(--muted);display:flex;gap:8px;}
+.lab-ol li .step-num{color:var(--primary);font-family:var(--font-mono);flex-shrink:0;}
+.observation-box{margin-top:16px;padding:14px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:4px;}
+.obs-title{font-family:var(--font-mono);font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px;}
+.obs-text{font-size:.875rem;color:var(--muted);line-height:1.65;}
+
+/* ===== QUIZ ===== */
+#quiz{background:var(--bg);}
+.quiz-center{max-width:680px;margin:0 auto;}
+.quiz-tag{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.2em;color:var(--primary);margin-bottom:12px;}
+.quiz-cats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:32px;}
+.quiz-cat-btn{
+  display:flex;align-items:center;gap:16px;
+  background:var(--card);border:1px solid var(--border);border-radius:6px;
+  padding:20px;text-align:left;transition:all .2s;
+}
+.quiz-cat-btn:hover{border-color:rgba(0,255,102,.5);transform:translateY(-2px);}
+.quiz-cat-icon{
+  width:48px;height:48px;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,255,102,.08);border-radius:6px;color:var(--primary);flex-shrink:0;
+}
+.quiz-cat-name{font-family:var(--font-head);font-weight:700;}
+.quiz-cat-count{font-family:var(--font-mono);font-size:.75rem;color:var(--muted);}
+/* Playing */
+.quiz-progress-bar{height:4px;background:var(--border);border-radius:2px;margin-bottom:32px;overflow:hidden;}
+.quiz-progress-fill{height:100%;background:var(--primary);transition:width .4s;}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;font-family:var(--font-mono);font-size:.875rem;}
+.quiz-streak{display:flex;align-items:center;gap:6px;color:var(--primary);}
+.quiz-question{font-family:var(--font-head);font-size:1.25rem;font-weight:700;margin-bottom:24px;line-height:1.4;}
+.quiz-options{display:flex;flex-direction:column;gap:12px;}
+.quiz-option{
+  text-align:left;padding:16px 20px;border:1px solid var(--border);border-radius:6px;
+  transition:all .2s;display:flex;align-items:center;justify-content:space-between;
+}
+.quiz-option:not(:disabled):hover{border-color:rgba(0,255,102,.5);}
+.quiz-option.correct{border-color:var(--primary);background:rgba(0,255,102,.08);color:var(--primary);}
+.quiz-option.wrong{border-color:var(--destructive);background:rgba(255,68,68,.08);color:var(--destructive);}
+.quiz-option.dimmed{opacity:.4;}
+.quiz-next{
+  width:100%;margin-top:20px;background:var(--primary);color:#000;
+  font-weight:700;padding:14px;transition:all .2s;
+}
+.quiz-next:hover{background:rgba(0,255,102,.85);}
+/* Result */
+.quiz-result{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:48px 32px;}
+.result-trophy{color:var(--primary);margin:0 auto 20px;box-shadow:0 0 30px rgba(var(--glow),.3);border-radius:50%;padding:8px;}
+.result-score{font-family:var(--font-head);font-size:4rem;font-weight:900;color:var(--primary);}
+.result-stats{display:flex;justify-content:center;gap:40px;font-family:var(--font-mono);font-size:.875rem;color:var(--muted);margin:12px 0 32px;}
+.result-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* ===== AI TUTOR ===== */
+.tutor-fab{
+  position:fixed;bottom:24px;right:24px;z-index:150;
+  width:56px;height:56px;border-radius:50%;
+  background:var(--primary);color:#000;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 24px rgba(var(--glow),.4);
+  transition:transform .2s;
+}
+.tutor-fab:hover{transform:scale(1.08);}
+.tutor-panel{
+  position:fixed;bottom:96px;right:24px;z-index:150;
+  width:min(calc(100vw - 48px), 380px);height:500px;max-height:70vh;
+  display:flex;flex-direction:column;
+  background:rgba(13,13,13,.97);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.6);backdrop-filter:blur(20px);
+}
+.tutor-header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);background:rgba(0,255,102,.03);}
+.tutor-header-title{font-family:var(--font-head);font-weight:700;}
+.tutor-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;}
+.tutor-msg{max-width:88%;padding:11px 14px;border-radius:12px;font-size:.875rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+.tutor-msg.user{align-self:flex-end;background:var(--primary);color:#000;border-bottom-right-radius:3px;}
+.tutor-msg.ai{align-self:flex-start;background:rgba(255,255,255,.06);border-bottom-left-radius:3px;}
+.tutor-msg.thinking{color:var(--muted);font-style:italic;}
+.tutor-input-row{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px;}
+.tutor-input{
+  flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:8px;
+  padding:10px 14px;font-size:.875rem;color:#fff;outline:none;transition:border-color .2s;
+}
+.tutor-input:focus{border-color:rgba(0,255,102,.4);}
+.tutor-send{
+  width:44px;height:44px;background:var(--primary);color:#000;
+  display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0;
+  transition:all .2s;
+}
+.tutor-send:hover{background:rgba(0,255,102,.85);}
+.tutor-send:disabled{opacity:.5;}
+.api-key-notice{
+  padding:12px 16px;background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.25);
+  border-radius:6px;font-size:.8rem;color:#ffd700;margin:8px;
+}
+.api-key-notice a{color:#ffd700;text-decoration:underline;}
+
+/* ===== FOOTER ===== */
+footer{border-top:1px solid var(--border);padding:48px 24px;text-align:center;}
+.footer-logo{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--font-head);font-weight:900;font-size:1.1rem;margin-bottom:12px;}
+.footer-tag{font-family:var(--font-mono);font-size:.7rem;letter-spacing:.15em;color:var(--primary);margin-bottom:12px;}
+.footer-copy{font-size:.8rem;color:var(--muted);}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .sim-grid{grid-template-columns:1fr;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .hero-stat:nth-child(3){border-top:1px solid var(--border);}
+  .lab-detail-grid{grid-template-columns:1fr;}
+  .quiz-cats{grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+  .nav-links{display:none;}
+  #mobile-menu-btn{display:flex;}
+  section{padding:72px 16px;}
+  .hero-stats{grid-template-columns:repeat(2,1fr);}
+  .sim-stats{grid-template-columns:repeat(2,1fr);}
+  .sim-stat:nth-child(3){border-top:1px solid var(--border);border-left:none;}
+  .sim-stat:nth-child(4){border-top:1px solid var(--border);}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header id="navbar">
+  <button class="nav-logo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--primary)">
+      <circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/>
+    </svg>
+    AtomicLab
+  </button>
+  <nav class="nav-links">
+    <button onclick="go('sim')">Simulador</button>
+    <button onclick="go('table')">Tabla</button>
+    <button onclick="go('concepts')">Conceptos</button>
+    <button onclick="go('lab')">Laboratorio</button>
+    <button onclick="go('quiz')">Quiz</button>
+  </nav>
+  <div class="nav-controls">
+    <button class="nav-btn" id="lang-btn" onclick="toggleLang()">ES</button>
+    <button class="nav-icon-btn" id="theme-btn" onclick="toggleTheme()" title="Tema">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-8-8H2m20 0h-2m-2.93-5.66-1.42 1.42M6.34 17.66l-1.41 1.41M19.07 19.07l-1.41-1.41M6.34 6.34 4.93 4.93"/></svg>
+    </button>
+    <button class="nav-icon-btn" id="mobile-menu-btn" onclick="toggleMobileMenu()">
+      <svg id="menu-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 18h16M4 6h16"/></svg>
+    </button>
+  </div>
+</header>
+<div id="mobile-nav">
+  <button onclick="go('sim');toggleMobileMenu()">Simulador</button>
+  <button onclick="go('table');toggleMobileMenu()">Tabla Periódica</button>
+  <button onclick="go('concepts');toggleMobileMenu()">Conceptos</button>
+  <button onclick="go('lab');toggleMobileMenu()">Laboratorio</button>
+  <button onclick="go('quiz');toggleMobileMenu()">Quiz</button>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <img class="hero-bg-img" src="https://images.unsplash.com/photo-1579567761406-4684ee0c75b6?w=1400&q=60" alt="">
+  <div class="hero-overlay"></div>
+  <div class="hero-glow1"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <p class="hero-tag font-mono">// Creado por Químicos · Para Químicos</p>
+    <h1 class="hero-title font-head">AtomicLab<span style="color:var(--primary)">.</span></h1>
+    <p class="hero-sub">El refugio estudiantil de la química. Desde tu primer átomo en secundaria hasta la química avanzada universitaria — simuladores, conceptos, laboratorio virtual y un tutor con IA.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="go('sim')">
+        Explorar el simulador
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn-outline" onclick="go('concepts')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+        Ver conceptos
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num">118</div><div class="hero-stat-label">Elementos</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">18</div><div class="hero-stat-label">Conceptos</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-label">Experimentos</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">6</div><div class="hero-stat-label">Ramas</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ATOM SIMULATOR -->
+<section id="sim">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title font-head">Simulador Atómico</h2>
+      <p class="section-desc">Visualiza átomos, capas y electrones en tiempo real. Elige un elemento y obsérvalo girar.</p>
+    </div>
+    <div class="sim-grid">
+      <div class="sim-canvas-wrap">
+        <div class="sim-canvas-bg">
+          <canvas id="atom-canvas"></canvas>
+        </div>
+        <div class="sim-info-badge font-mono" id="sim-badge">C · Z=6<br>[He] 2s² 2p²</div>
+      </div>
+      <div class="sim-controls">
+        <div>
+          <div class="text-muted font-mono" style="font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;">Elemento</div>
+          <div class="font-head" style="font-size:2.2rem;font-weight:900;" id="sim-el-name">Carbono</div>
+          <span class="sim-el-badge font-mono" id="sim-el-badge" style="font-size:.75rem;">C</span>
+        </div>
+        <div class="sim-stats" id="sim-stats">
+          <div class="sim-stat"><div class="sim-stat-val" id="stat-protons">6</div><div class="sim-stat-lbl">Protones</div></div>
+          <div class="sim-stat"><div class="sim-stat-val" id="stat-neutrons">6</div><div class="sim-stat-lbl">Neutrones</div></div>
+          <div class="sim-stat"><div class="sim-stat-val" id="stat-electrons">6</div><div class="sim-stat-lbl">Electrones</div></div>
+          <div class="sim-stat"><div class="sim-stat-val" id="stat-shells">2</div><div class="sim-stat-lbl">Capas</div></div>
+        </div>
+        <div>
+          <div class="control-label">Vista</div>
+          <div class="view-btns">
+            <button class="view-btn active" id="view-bohr" onclick="setView('bohr')">Bohr</button>
+            <button class="view-btn" id="view-cloud" onclick="setView('cloud')">Nube</button>
+          </div>
+        </div>
+        <div>
+          <div class="control-label">Velocidad: <span id="speed-label">3</span>x</div>
+          <input type="range" min="0" max="8" value="3" id="speed-range" oninput="setSpeed(this.value)">
+        </div>
+        <div>
+          <div class="control-label">Selección rápida</div>
+          <div class="quick-els" id="quick-els"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PERIODIC TABLE -->
+<section id="table">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title font-head">Tabla Periódica</h2>
+      <p class="section-desc">118 elementos · toca uno para ver sus propiedades y configuración.</p>
+    </div>
+    <div class="table-legend" id="table-legend"></div>
+    <div class="periodic-wrap">
+      <div class="periodic-grid" id="periodic-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Element Modal -->
+<div class="modal-overlay hidden" id="el-modal" onclick="closeElModal(event)">
+  <div class="modal-box" id="el-modal-box">
+    <button class="modal-close" onclick="closeElModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-el-header">
+      <div class="modal-el-box" id="modal-el-box">
+        <span class="modal-el-n" id="modal-el-n"></span>
+        <span class="modal-el-s" id="modal-el-s"></span>
+      </div>
+      <div>
+        <div class="modal-el-name font-head" id="modal-el-name"></div>
+        <span class="modal-el-cat font-mono" id="modal-el-cat"></span>
+      </div>
+    </div>
+    <div class="modal-props">
+      <div class="modal-prop"><div class="modal-prop-lbl">Número atómico</div><div class="modal-prop-val font-head" id="modal-el-z"></div></div>
+      <div class="modal-prop"><div class="modal-prop-lbl">Masa atómica</div><div class="modal-prop-val font-head" id="modal-el-mass"></div></div>
+      <div class="modal-prop"><div class="modal-prop-lbl">Periodo</div><div class="modal-prop-val font-head" id="modal-el-period"></div></div>
+      <div class="modal-prop"><div class="modal-prop-lbl">Grupo</div><div class="modal-prop-val font-head" id="modal-el-group"></div></div>
+    </div>
+    <div class="modal-cfg">
+      <div class="modal-cfg-lbl">Configuración electrónica</div>
+      <div class="modal-cfg-val font-mono" id="modal-el-cfg"></div>
+    </div>
+    <button class="btn-simulate" onclick="simulateFromModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      Simular este átomo
+    </button>
+  </div>
+</div>
+
+<!-- CONCEPTS -->
+<section id="concepts">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title font-head">Biblioteca de Conceptos</h2>
+      <p class="section-desc">Todas las ramas de la química, ordenadas por nivel: desde secundaria hasta la universidad.</p>
+    </div>
+    <div class="filter-row" id="level-filters"></div>
+    <div class="filter-row" id="branch-filters"></div>
+    <div class="concepts-grid" id="concepts-grid"></div>
+  </div>
+</section>
+
+<!-- VIRTUAL LAB -->
+<section id="lab" style="background:rgba(255,255,255,.01);">
+  <div class="section-inner">
+    <div class="section-head">
+      <h2 class="section-title font-head">Laboratorio Virtual</h2>
+      <p class="section-desc">Experimentos digitalizados — seguros, gratuitos y a tu ritmo.</p>
+    </div>
+    <div class="exp-grid" id="exp-grid"></div>
+  </div>
+</section>
+
+<!-- Lab Modal -->
+<div class="modal-overlay hidden" id="lab-modal" onclick="closeLabModal(event)">
+  <div class="modal-box" style="max-width:600px;" id="lab-modal-box">
+    <button class="modal-close" onclick="closeLabModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="lab-modal-title font-head" id="lab-modal-title"></div>
+    <div class="lab-modal-eq font-mono" id="lab-modal-eq"></div>
+    <div class="reaction-viz" id="reaction-viz">
+      <div class="reaction-liquid" id="reaction-liquid" style="height:30%;"></div>
+      <div class="bubbles-container" id="bubbles-container"></div>
+      <div class="reaction-status font-mono" id="reaction-status">○ idle</div>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runExperiment()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Iniciar experimento
+    </button>
+    <div class="lab-detail-grid">
+      <div>
+        <div class="lab-detail-section-title font-mono">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4M20 12H4M13 17H4"/><rect x="15" y="14" width="7" height="7" rx="1"/></svg>
+          Materiales
+        </div>
+        <ul class="lab-list" id="lab-materials"></ul>
+      </div>
+      <div>
+        <div class="lab-detail-section-title font-mono">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Procedimiento
+        </div>
+        <ol class="lab-list" id="lab-steps"></ol>
+      </div>
+    </div>
+    <div class="observation-box">
+      <div class="obs-title font-mono">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:4px"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        Observación
+      </div>
+      <p class="obs-text" id="lab-observation"></p>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-inner">
+    <div class="quiz-center">
+      <div class="section-head" style="text-align:center;">
+        <p class="quiz-tag font-mono">// PON A PRUEBA TU CONOCIMIENTO</p>
+        <h2 class="section-title font-head">Quiz de Química</h2>
+        <p class="section-desc" style="margin:12px auto 0;text-align:center;">Pon a prueba tu conocimiento. Elige una categoría y comienza.</p>
+      </div>
+      <div id="quiz-cats-view"><div class="quiz-cats" id="quiz-cats"></div></div>
+      <div id="quiz-play-view" class="hidden">
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-bar" style="width:0%"></div></div>
+        <div class="quiz-meta">
+          <span class="text-muted font-mono" id="quiz-qnum">Pregunta 1/5</span>
+          <span class="quiz-streak font-mono">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <span id="quiz-streak">0</span>
+          </span>
+        </div>
+        <p class="quiz-question font-head" id="quiz-q"></p>
+        <div class="quiz-options" id="quiz-opts"></div>
+        <button class="quiz-next hidden" id="quiz-next" onclick="nextQuestion()"></button>
+      </div>
+      <div id="quiz-result-view" class="hidden">
+        <div class="quiz-result">
+          <svg class="result-trophy" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          <h3 class="font-head" style="font-size:1.5rem;font-weight:700;margin-bottom:8px;">¡Excelente trabajo!</h3>
+          <div class="result-score font-head" id="result-score"></div>
+          <div class="result-stats font-mono">
+            <span>Correctas: <span id="result-correct"></span></span>
+            <span>Racha máx: <span id="result-streak"></span></span>
+          </div>
+          <div class="result-btns">
+            <button class="btn-outline" onclick="retryQuiz()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Intentar de nuevo
+            </button>
+            <button class="btn-primary" onclick="backToCategories()">Cambiar categoría</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo font-head">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--primary)"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></svg>
+    AtomicLab
+  </div>
+  <p class="footer-tag">// Creado por Químicos · Para Químicos</p>
+  <p class="footer-copy">❤ Hecha por amantes de la química, para amantes de la química. · © 2025 AtomicLab</p>
+</footer>
+
+<!-- AI TUTOR -->
+<button class="tutor-fab" id="tutor-fab" onclick="toggleTutor()" title="Tutor IA">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+<div class="tutor-panel hidden" id="tutor-panel">
+  <div class="tutor-header">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+    <span class="tutor-header-title">Catalix · Tutor IA</span>
+  </div>
+  <div class="api-key-notice" id="api-key-notice">
+    ⚠ Para usar el tutor IA, ingresa tu API key de Anthropic:<br>
+    <input type="password" id="api-key-input" placeholder="sk-ant-..." style="width:100%;margin-top:6px;padding:6px 8px;background:rgba(0,0,0,.4);border:1px solid rgba(255,215,0,.4);border-radius:4px;color:#fff;font-size:.8rem;font-family:var(--font-mono);">
+    <button onclick="saveApiKey()" style="margin-top:6px;padding:5px 12px;background:rgba(255,215,0,.15);border:1px solid rgba(255,215,0,.4);border-radius:4px;color:#ffd700;font-size:.75rem;cursor:pointer;">Guardar</button>
+    <div style="margin-top:6px;font-size:.7rem;opacity:.7;">Tu key se guarda solo en este navegador (localStorage).</div>
+  </div>
+  <div class="tutor-messages" id="tutor-messages"></div>
+  <div class="tutor-input-row">
+    <input type="text" class="tutor-input" id="tutor-input" placeholder="Pregúntame lo que sea de química..." onkeydown="if(event.key==='Enter')sendTutorMsg()">
+    <button class="tutor-send" id="tutor-send" onclick="sendTutorMsg()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const CATEGORY_COLORS = {
+  alkali:"#FF3366",alkaline_earth:"#FF9933",transition_metal:"#FFD700",
+  post_transition:"#33CCFF",metalloid:"#A5B4FC",reactive_nonmetal:"#00FF66",
+  noble_gas:"#E0E7FF",lanthanide:"#FF66CC",actinide:"#FF3B30"
+};
+const CATEGORY_NAMES_ES = {
+  alkali:"Metal alcalino",alkaline_earth:"Alcalinotérreo",transition_metal:"Metal de transición",
+  post_transition:"Metal post-transición",metalloid:"Metaloide",reactive_nonmetal:"No metal",
+  noble_gas:"Gas noble",lanthanide:"Lantánido",actinide:"Actínido"
+};
+const CATEGORY_NAMES_EN = {
+  alkali:"Alkali metal",alkaline_earth:"Alkaline earth",transition_metal:"Transition metal",
+  post_transition:"Post-transition metal",metalloid:"Metalloid",reactive_nonmetal:"Reactive nonmetal",
+  noble_gas:"Noble gas",lanthanide:"Lanthanide",actinide:"Actinide"
+};
+const ELEMENTS = [
+  {n:1,s:"H",e:"Hidrógeno",en:"Hydrogen",mass:1.008,cat:"reactive_nonmetal",col:1,row:1,cfg:"1s¹"},
+  {n:2,s:"He",e:"Helio",en:"Helium",mass:4.003,cat:"noble_gas",col:18,row:1,cfg:"1s²"},
+  {n:3,s:"Li",e:"Litio",en:"Lithium",mass:6.94,cat:"alkali",col:1,row:2,cfg:"[He] 2s¹"},
+  {n:4,s:"Be",e:"Berilio",en:"Beryllium",mass:9.012,cat:"alkaline_earth",col:2,row:2,cfg:"[He] 2s²"},
+  {n:5,s:"B",e:"Boro",en:"Boron",mass:10.81,cat:"metalloid",col:13,row:2,cfg:"[He] 2s² 2p¹"},
+  {n:6,s:"C",e:"Carbono",en:"Carbon",mass:12.011,cat:"reactive_nonmetal",col:14,row:2,cfg:"[He] 2s² 2p²"},
+  {n:7,s:"N",e:"Nitrógeno",en:"Nitrogen",mass:14.007,cat:"reactive_nonmetal",col:15,row:2,cfg:"[He] 2s² 2p³"},
+  {n:8,s:"O",e:"Oxígeno",en:"Oxygen",mass:15.999,cat:"reactive_nonmetal",col:16,row:2,cfg:"[He] 2s² 2p⁴"},
+  {n:9,s:"F",e:"Flúor",en:"Fluorine",mass:18.998,cat:"reactive_nonmetal",col:17,row:2,cfg:"[He] 2s² 2p⁵"},
+  {n:10,s:"Ne",e:"Neón",en:"Neon",mass:20.18,cat:"noble_gas",col:18,row:2,cfg:"[He] 2s² 2p⁶"},
+  {n:11,s:"Na",e:"Sodio",en:"Sodium",mass:22.99,cat:"alkali",col:1,row:3,cfg:"[Ne] 3s¹"},
+  {n:12,s:"Mg",e:"Magnesio",en:"Magnesium",mass:24.305,cat:"alkaline_earth",col:2,row:3,cfg:"[Ne] 3s²"},
+  {n:13,s:"Al",e:"Aluminio",en:"Aluminium",mass:26.982,cat:"post_transition",col:13,row:3,cfg:"[Ne] 3s² 3p¹"},
+  {n:14,s:"Si",e:"Silicio",en:"Silicon",mass:28.085,cat:"metalloid",col:14,row:3,cfg:"[Ne] 3s² 3p²"},
+  {n:15,s:"P",e:"Fósforo",en:"Phosphorus",mass:30.974,cat:"reactive_nonmetal",col:15,row:3,cfg:"[Ne] 3s² 3p³"},
+  {n:16,s:"S",e:"Azufre",en:"Sulfur",mass:32.06,cat:"reactive_nonmetal",col:16,row:3,cfg:"[Ne] 3s² 3p⁴"},
+  {n:17,s:"Cl",e:"Cloro",en:"Chlorine",mass:35.45,cat:"reactive_nonmetal",col:17,row:3,cfg:"[Ne] 3s² 3p⁵"},
+  {n:18,s:"Ar",e:"Argón",en:"Argon",mass:39.948,cat:"noble_gas",col:18,row:3,cfg:"[Ne] 3s² 3p⁶"},
+  {n:19,s:"K",e:"Potasio",en:"Potassium",mass:39.098,cat:"alkali",col:1,row:4,cfg:"[Ar] 4s¹"},
+  {n:20,s:"Ca",e:"Calcio",en:"Calcium",mass:40.078,cat:"alkaline_earth",col:2,row:4,cfg:"[Ar] 4s²"},
+  {n:21,s:"Sc",e:"Escandio",en:"Scandium",mass:44.956,cat:"transition_metal",col:3,row:4,cfg:"[Ar] 3d¹ 4s²"},
+  {n:22,s:"Ti",e:"Titanio",en:"Titanium",mass:47.867,cat:"transition_metal",col:4,row:4,cfg:"[Ar] 3d² 4s²"},
+  {n:23,s:"V",e:"Vanadio",en:"Vanadium",mass:50.942,cat:"transition_metal",col:5,row:4,cfg:"[Ar] 3d³ 4s²"},
+  {n:24,s:"Cr",e:"Cromo",en:"Chromium",mass:51.996,cat:"transition_metal",col:6,row:4,cfg:"[Ar] 3d⁵ 4s¹"},
+  {n:25,s:"Mn",e:"Manganeso",en:"Manganese",mass:54.938,cat:"transition_metal",col:7,row:4,cfg:"[Ar] 3d⁵ 4s²"},
+  {n:26,s:"Fe",e:"Hierro",en:"Iron",mass:55.845,cat:"transition_metal",col:8,row:4,cfg:"[Ar] 3d⁶ 4s²"},
+  {n:27,s:"Co",e:"Cobalto",en:"Cobalt",mass:58.933,cat:"transition_metal",col:9,row:4,cfg:"[Ar] 3d⁷ 4s²"},
+  {n:28,s:"Ni",e:"Níquel",en:"Nickel",mass:58.693,cat:"transition_metal",col:10,row:4,cfg:"[Ar] 3d⁸ 4s²"},
+  {n:29,s:"Cu",e:"Cobre",en:"Copper",mass:63.546,cat:"transition_metal",col:11,row:4,cfg:"[Ar] 3d¹⁰ 4s¹"},
+  {n:30,s:"Zn",e:"Zinc",en:"Zinc",mass:65.38,cat:"transition_metal",col:12,row:4,cfg:"[Ar] 3d¹⁰ 4s²"},
+  {n:31,s:"Ga",e:"Galio",en:"Gallium",mass:69.723,cat:"post_transition",col:13,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p¹"},
+  {n:32,s:"Ge",e:"Germanio",en:"Germanium",mass:72.63,cat:"metalloid",col:14,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p²"},
+  {n:33,s:"As",e:"Arsénico",en:"Arsenic",mass:74.922,cat:"metalloid",col:15,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p³"},
+  {n:34,s:"Se",e:"Selenio",en:"Selenium",mass:78.971,cat:"reactive_nonmetal",col:16,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p⁴"},
+  {n:35,s:"Br",e:"Bromo",en:"Bromine",mass:79.904,cat:"reactive_nonmetal",col:17,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p⁵"},
+  {n:36,s:"Kr",e:"Kriptón",en:"Krypton",mass:83.798,cat:"noble_gas",col:18,row:4,cfg:"[Ar] 3d¹⁰ 4s² 4p⁶"},
+  {n:37,s:"Rb",e:"Rubidio",en:"Rubidium",mass:85.468,cat:"alkali",col:1,row:5,cfg:"[Kr] 5s¹"},
+  {n:38,s:"Sr",e:"Estroncio",en:"Strontium",mass:87.62,cat:"alkaline_earth",col:2,row:5,cfg:"[Kr] 5s²"},
+  {n:39,s:"Y",e:"Itrio",en:"Yttrium",mass:88.906,cat:"transition_metal",col:3,row:5,cfg:"[Kr] 4d¹ 5s²"},
+  {n:40,s:"Zr",e:"Circonio",en:"Zirconium",mass:91.224,cat:"transition_metal",col:4,row:5,cfg:"[Kr] 4d² 5s²"},
+  {n:41,s:"Nb",e:"Niobio",en:"Niobium",mass:92.906,cat:"transition_metal",col:5,row:5,cfg:"[Kr] 4d⁴ 5s¹"},
+  {n:42,s:"Mo",e:"Molibdeno",en:"Molybdenum",mass:95.95,cat:"transition_metal",col:6,row:5,cfg:"[Kr] 4d⁵ 5s¹"},
+  {n:43,s:"Tc",e:"Tecnecio",en:"Technetium",mass:98,cat:"transition_metal",col:7,row:5,cfg:"[Kr] 4d⁵ 5s²"},
+  {n:44,s:"Ru",e:"Rutenio",en:"Ruthenium",mass:101.07,cat:"transition_metal",col:8,row:5,cfg:"[Kr] 4d⁷ 5s¹"},
+  {n:45,s:"Rh",e:"Rodio",en:"Rhodium",mass:102.91,cat:"transition_metal",col:9,row:5,cfg:"[Kr] 4d⁸ 5s¹"},
+  {n:46,s:"Pd",e:"Paladio",en:"Palladium",mass:106.42,cat:"transition_metal",col:10,row:5,cfg:"[Kr] 4d¹⁰"},
+  {n:47,s:"Ag",e:"Plata",en:"Silver",mass:107.87,cat:"transition_metal",col:11,row:5,cfg:"[Kr] 4d¹⁰ 5s¹"},
+  {n:48,s:"Cd",e:"Cadmio",en:"Cadmium",mass:112.41,cat:"transition_metal",col:12,row:5,cfg:"[Kr] 4d¹⁰ 5s²"},
+  {n:49,s:"In",e:"Indio",en:"Indium",mass:114.82,cat:"post_transition",col:13,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p¹"},
+  {n:50,s:"Sn",e:"Estaño",en:"Tin",mass:118.71,cat:"post_transition",col:14,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p²"},
+  {n:51,s:"Sb",e:"Antimonio",en:"Antimony",mass:121.76,cat:"metalloid",col:15,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p³"},
+  {n:52,s:"Te",e:"Telurio",en:"Tellurium",mass:127.6,cat:"metalloid",col:16,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p⁴"},
+  {n:53,s:"I",e:"Yodo",en:"Iodine",mass:126.9,cat:"reactive_nonmetal",col:17,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p⁵"},
+  {n:54,s:"Xe",e:"Xenón",en:"Xenon",mass:131.29,cat:"noble_gas",col:18,row:5,cfg:"[Kr] 4d¹⁰ 5s² 5p⁶"},
+  {n:55,s:"Cs",e:"Cesio",en:"Caesium",mass:132.91,cat:"alkali",col:1,row:6,cfg:"[Xe] 6s¹"},
+  {n:56,s:"Ba",e:"Bario",en:"Barium",mass:137.33,cat:"alkaline_earth",col:2,row:6,cfg:"[Xe] 6s²"},
+  {n:57,s:"La",e:"Lantano",en:"Lanthanum",mass:138.91,cat:"lanthanide",col:3,row:9,cfg:"[Xe] 5d¹ 6s²"},
+  {n:58,s:"Ce",e:"Cerio",en:"Cerium",mass:140.12,cat:"lanthanide",col:4,row:9,cfg:"[Xe] 4f¹ 5d¹ 6s²"},
+  {n:59,s:"Pr",e:"Praseodimio",en:"Praseodymium",mass:140.91,cat:"lanthanide",col:5,row:9,cfg:"[Xe] 4f³ 6s²"},
+  {n:60,s:"Nd",e:"Neodimio",en:"Neodymium",mass:144.24,cat:"lanthanide",col:6,row:9,cfg:"[Xe] 4f⁴ 6s²"},
+  {n:61,s:"Pm",e:"Prometio",en:"Promethium",mass:145,cat:"lanthanide",col:7,row:9,cfg:"[Xe] 4f⁵ 6s²"},
+  {n:62,s:"Sm",e:"Samario",en:"Samarium",mass:150.36,cat:"lanthanide",col:8,row:9,cfg:"[Xe] 4f⁶ 6s²"},
+  {n:63,s:"Eu",e:"Europio",en:"Europium",mass:151.96,cat:"lanthanide",col:9,row:9,cfg:"[Xe] 4f⁷ 6s²"},
+  {n:64,s:"Gd",e:"Gadolinio",en:"Gadolinium",mass:157.25,cat:"lanthanide",col:10,row:9,cfg:"[Xe] 4f⁷ 5d¹ 6s²"},
+  {n:65,s:"Tb",e:"Terbio",en:"Terbium",mass:158.93,cat:"lanthanide",col:11,row:9,cfg:"[Xe] 4f⁹ 6s²"},
+  {n:66,s:"Dy",e:"Disprosio",en:"Dysprosium",mass:162.5,cat:"lanthanide",col:12,row:9,cfg:"[Xe] 4f¹⁰ 6s²"},
+  {n:67,s:"Ho",e:"Holmio",en:"Holmium",mass:164.93,cat:"lanthanide",col:13,row:9,cfg:"[Xe] 4f¹¹ 6s²"},
+  {n:68,s:"Er",e:"Erbio",en:"Erbium",mass:167.26,cat:"lanthanide",col:14,row:9,cfg:"[Xe] 4f¹² 6s²"},
+  {n:69,s:"Tm",e:"Tulio",en:"Thulium",mass:168.93,cat:"lanthanide",col:15,row:9,cfg:"[Xe] 4f¹³ 6s²"},
+  {n:70,s:"Yb",e:"Iterbio",en:"Ytterbium",mass:173.05,cat:"lanthanide",col:16,row:9,cfg:"[Xe] 4f¹⁴ 6s²"},
+  {n:71,s:"Lu",e:"Lutecio",en:"Lutetium",mass:174.97,cat:"lanthanide",col:17,row:9,cfg:"[Xe] 4f¹⁴ 5d¹ 6s²"},
+  {n:72,s:"Hf",e:"Hafnio",en:"Hafnium",mass:178.49,cat:"transition_metal",col:4,row:6,cfg:"[Xe] 4f¹⁴ 5d² 6s²"},
+  {n:73,s:"Ta",e:"Tántalo",en:"Tantalum",mass:180.95,cat:"transition_metal",col:5,row:6,cfg:"[Xe] 4f¹⁴ 5d³ 6s²"},
+  {n:74,s:"W",e:"Wolframio",en:"Tungsten",mass:183.84,cat:"transition_metal",col:6,row:6,cfg:"[Xe] 4f¹⁴ 5d⁴ 6s²"},
+  {n:75,s:"Re",e:"Renio",en:"Rhenium",mass:186.21,cat:"transition_metal",col:7,row:6,cfg:"[Xe] 4f¹⁴ 5d⁵ 6s²"},
+  {n:76,s:"Os",e:"Osmio",en:"Osmium",mass:190.23,cat:"transition_metal",col:8,row:6,cfg:"[Xe] 4f¹⁴ 5d⁶ 6s²"},
+  {n:77,s:"Ir",e:"Iridio",en:"Iridium",mass:192.22,cat:"transition_metal",col:9,row:6,cfg:"[Xe] 4f¹⁴ 5d⁷ 6s²"},
+  {n:78,s:"Pt",e:"Platino",en:"Platinum",mass:195.08,cat:"transition_metal",col:10,row:6,cfg:"[Xe] 4f¹⁴ 5d⁹ 6s¹"},
+  {n:79,s:"Au",e:"Oro",en:"Gold",mass:196.97,cat:"transition_metal",col:11,row:6,cfg:"[Xe] 4f¹⁴ 5d¹⁰ 6s¹"},
+  {n:80,s:"Hg",e:"Mercurio",en:"Mercury",mass:200.59,cat:"transition_metal",col:12,row:6,cfg:"[Xe] 4f¹⁴ 5d¹⁰ 6s²"},
+  {n:81,s:"Tl",e:"Talio",en:"Thallium",mass:204.38,cat:"post_transition",col:13,row:6,cfg:"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹"},
+  {n:82,s:"Pb",e:"Plomo",en:"Lead",mass:207.2,cat:"post_transition",col:14,row:6,cfg:"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²"},
+  {n:83,s:"Bi",e:"Bismuto",en:"Bismuth",mass:208.98,cat:"post_transition",col:15,row:6,cfg:"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³"},
+  {n:84,s:"Po",e:"Polonio",en:"Polonium",mass:209,cat:"metalloid",col:16,row:6,cfg:"[Xe] 5d¹⁰ 6s² 6p⁴"},
+  {n:85,s:"At",e:"Astato",en:"Astatine",mass:210,cat:"metalloid",col:17,row:6,cfg:"[Xe] 5d¹⁰ 6s² 6p⁵"},
+  {n:86,s:"Rn",e:"Radón",en:"Radon",mass:222,cat:"noble_gas",col:18,row:6,cfg:"[Xe] 5d¹⁰ 6s² 6p⁶"},
+  {n:87,s:"Fr",e:"Francio",en:"Francium",mass:223,cat:"alkali",col:1,row:7,cfg:"[Rn] 7s¹"},
+  {n:88,s:"Ra",e:"Radio",en:"Radium",mass:226,cat:"alkaline_earth",col:2,row:7,cfg:"[Rn] 7s²"},
+  {n:89,s:"Ac",e:"Actinio",en:"Actinium",mass:227,cat:"actinide",col:3,row:10,cfg:"[Rn] 6d¹ 7s²"},
+  {n:90,s:"Th",e:"Torio",en:"Thorium",mass:232.04,cat:"actinide",col:4,row:10,cfg:"[Rn] 6d² 7s²"},
+  {n:91,s:"Pa",e:"Protactinio",en:"Protactinium",mass:231.04,cat:"actinide",col:5,row:10,cfg:"[Rn] 5f² 6d¹ 7s²"},
+  {n:92,s:"U",e:"Uranio",en:"Uranium",mass:238.03,cat:"actinide",col:6,row:10,cfg:"[Rn] 5f³ 6d¹ 7s²"},
+  {n:93,s:"Np",e:"Neptunio",en:"Neptunium",mass:237,cat:"actinide",col:7,row:10,cfg:"[Rn] 5f⁴ 6d¹ 7s²"},
+  {n:94,s:"Pu",e:"Plutonio",en:"Plutonium",mass:244,cat:"actinide",col:8,row:10,cfg:"[Rn] 5f⁶ 7s²"},
+  {n:95,s:"Am",e:"Americio",en:"Americium",mass:243,cat:"actinide",col:9,row:10,cfg:"[Rn] 5f⁷ 7s²"},
+  {n:96,s:"Cm",e:"Curio",en:"Curium",mass:247,cat:"actinide",col:10,row:10,cfg:"[Rn] 5f⁷ 6d¹ 7s²"},
+  {n:97,s:"Bk",e:"Berkelio",en:"Berkelium",mass:247,cat:"actinide",col:11,row:10,cfg:"[Rn] 5f⁹ 7s²"},
+  {n:98,s:"Cf",e:"Californio",en:"Californium",mass:251,cat:"actinide",col:12,row:10,cfg:"[Rn] 5f¹⁰ 7s²"},
+  {n:99,s:"Es",e:"Einstenio",en:"Einsteinium",mass:252,cat:"actinide",col:13,row:10,cfg:"[Rn] 5f¹¹ 7s²"},
+  {n:100,s:"Fm",e:"Fermio",en:"Fermium",mass:257,cat:"actinide",col:14,row:10,cfg:"[Rn] 5f¹² 7s²"},
+  {n:101,s:"Md",e:"Mendelevio",en:"Mendelevium",mass:258,cat:"actinide",col:15,row:10,cfg:"[Rn] 5f¹³ 7s²"},
+  {n:102,s:"No",e:"Nobelio",en:"Nobelium",mass:259,cat:"actinide",col:16,row:10,cfg:"[Rn] 5f¹⁴ 7s²"},
+  {n:103,s:"Lr",e:"Laurencio",en:"Lawrencium",mass:266,cat:"actinide",col:17,row:10,cfg:"[Rn] 5f¹⁴ 7s² 7p¹"},
+  {n:104,s:"Rf",e:"Rutherfordio",en:"Rutherfordium",mass:267,cat:"transition_metal",col:4,row:7,cfg:"[Rn] 5f¹⁴ 6d² 7s²"},
+  {n:105,s:"Db",e:"Dubnio",en:"Dubnium",mass:268,cat:"transition_metal",col:5,row:7,cfg:"[Rn] 5f¹⁴ 6d³ 7s²"},
+  {n:106,s:"Sg",e:"Seaborgio",en:"Seaborgium",mass:269,cat:"transition_metal",col:6,row:7,cfg:"[Rn] 5f¹⁴ 6d⁴ 7s²"},
+  {n:107,s:"Bh",e:"Bohrio",en:"Bohrium",mass:270,cat:"transition_metal",col:7,row:7,cfg:"[Rn] 5f¹⁴ 6d⁵ 7s²"},
+  {n:108,s:"Hs",e:"Hasio",en:"Hassium",mass:269,cat:"transition_metal",col:8,row:7,cfg:"[Rn] 5f¹⁴ 6d⁶ 7s²"},
+  {n:109,s:"Mt",e:"Meitnerio",en:"Meitnerium",mass:278,cat:"transition_metal",col:9,row:7,cfg:"[Rn] 5f¹⁴ 6d⁷ 7s²"},
+  {n:110,s:"Ds",e:"Darmstatio",en:"Darmstadtium",mass:281,cat:"transition_metal",col:10,row:7,cfg:"[Rn] 5f¹⁴ 6d⁸ 7s²"},
+  {n:111,s:"Rg",e:"Roentgenio",en:"Roentgenium",mass:282,cat:"transition_metal",col:11,row:7,cfg:"[Rn] 5f¹⁴ 6d⁹ 7s²"},
+  {n:112,s:"Cn",e:"Copernicio",en:"Copernicium",mass:285,cat:"transition_metal",col:12,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s²"},
+  {n:113,s:"Nh",e:"Nihonio",en:"Nihonium",mass:286,cat:"post_transition",col:13,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹"},
+  {n:114,s:"Fl",e:"Flerovio",en:"Flerovium",mass:289,cat:"post_transition",col:14,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²"},
+  {n:115,s:"Mc",e:"Moscovio",en:"Moscovium",mass:290,cat:"post_transition",col:15,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³"},
+  {n:116,s:"Lv",e:"Livermorio",en:"Livermorium",mass:293,cat:"post_transition",col:16,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴"},
+  {n:117,s:"Ts",e:"Teneso",en:"Tennessine",mass:294,cat:"reactive_nonmetal",col:17,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵"},
+  {n:118,s:"Og",e:"Oganesón",en:"Oganesson",mass:294,cat:"noble_gas",col:18,row:7,cfg:"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶"}
+];
+function electronShells(z){
+  const caps=[2,8,18,32,32,18,8];const shells=[];let r=z;
+  for(const c of caps){if(r<=0)break;const e=Math.min(c,r);shells.push(e);r-=e;}
+  return shells;
+}
+
+const CONCEPTS=[
+  {id:"materia",branch:"general",level:"secundaria",icon:"⚗️",
+    es:{title:"La materia y sus estados",body:"La materia es todo lo que tiene masa y ocupa un volumen. Sus tres estados clásicos son sólido (forma y volumen fijos), líquido (volumen fijo, forma variable) y gaseoso (forma y volumen variables); además existen el plasma y los condensados de Bose-Einstein. Los cambios de estado (fusión, vaporización, condensación, solidificación, sublimación) dependen de la temperatura y la presión."},
+    en:{title:"Matter and its states",body:"Matter is anything with mass and volume. Its three classic states are solid, liquid and gas; plasma and Bose-Einstein condensates also exist. State changes depend on temperature and pressure."}},
+  {id:"atomo",branch:"general",level:"secundaria",icon:"⚛️",
+    es:{title:"El átomo",body:"El átomo es la unidad básica de la materia. Tiene un núcleo con protones (carga +) y neutrones (sin carga), rodeado de electrones (carga −). El número atómico (Z) es el número de protones e identifica al elemento. El número másico (A) = protones + neutrones. Los isótopos son átomos del mismo elemento con distinto número de neutrones."},
+    en:{title:"The atom",body:"The atom is the basic unit of matter. It has a nucleus with protons and neutrons, surrounded by electrons. The atomic number (Z) identifies the element. Isotopes are atoms of the same element with different neutron counts."}},
+  {id:"tablaperiodica",branch:"general",level:"secundaria",icon:"🧪",
+    es:{title:"La tabla periódica",body:"Mendeléyev ordenó los elementos por sus propiedades. Hoy se ordenan por número atómico creciente en periodos (filas) y grupos (columnas). Tendencias: el radio atómico crece hacia abajo y a la izquierda; la electronegatividad crece hacia arriba y a la derecha."},
+    en:{title:"The periodic table",body:"Elements are ordered by atomic number into periods and groups. Atomic radius grows down and left; electronegativity grows up and right."}},
+  {id:"enlaces",branch:"general",level:"bachillerato",icon:"🔗",
+    es:{title:"Enlaces químicos",body:"Los átomos se unen para alcanzar estabilidad (regla del octeto). Enlace iónico: transferencia de electrones entre metal y no metal (NaCl). Enlace covalente: comparten electrones entre no metales (H₂O); puede ser polar o apolar. Enlace metálico: 'mar de electrones' deslocalizados."},
+    en:{title:"Chemical bonds",body:"Atoms bond to reach stability. Ionic bond: electron transfer between metal and nonmetal. Covalent bond: electrons shared between nonmetals. Metallic bond: sea of delocalized electrons."}},
+  {id:"mol",branch:"general",level:"bachillerato",icon:"⚖️",
+    es:{title:"El mol y la masa molar",body:"Un mol contiene 6.022×10²³ partículas (número de Avogadro). La masa molar (g/mol) es numéricamente igual a la masa atómica/molecular. Permite convertir entre masa, moles y número de partículas: n = m / M. Es la base de la estequiometría."},
+    en:{title:"The mole and molar mass",body:"One mole contains 6.022×10²³ particles. Molar mass (g/mol) equals atomic/molecular mass. n = m / M. Foundation of stoichiometry."}},
+  {id:"estequiometria",branch:"general",level:"bachillerato",icon:"🧮",
+    es:{title:"Estequiometría",body:"Estudia las relaciones cuantitativas en las reacciones. Se basa en ecuaciones balanceadas: los coeficientes dan la proporción molar. Pasos: balancear → convertir a moles → usar la relación molar → convertir al resultado pedido. El reactivo limitante determina el producto máximo."},
+    en:{title:"Stoichiometry",body:"Studies quantitative relationships in reactions using balanced equations. Steps: balance → moles → mole ratio → result. The limiting reagent sets maximum product."}},
+  {id:"soluciones",branch:"general",level:"bachillerato",icon:"💧",
+    es:{title:"Disoluciones y concentración",body:"Una disolución es una mezcla homogénea de soluto y disolvente. Molaridad M = mol/L; molalidad m = mol/kg. Las disoluciones afectan propiedades coligativas: punto de ebullición, congelación, presión osmótica."},
+    en:{title:"Solutions and concentration",body:"A solution is a homogeneous mixture. Molarity M = mol/L. Solutions affect colligative properties: boiling point, freezing point, osmotic pressure."}},
+  {id:"acidobase",branch:"analitica",level:"bachillerato",icon:"🔬",
+    es:{title:"Ácidos y bases · pH",body:"Arrhenius: ácidos liberan H⁺, bases OH⁻. Brønsted-Lowry: ácidos donan protones, bases los aceptan. El pH = −log[H⁺] mide la acidez (0-14); 7 es neutro. Las neutralizaciones producen sal y agua."},
+    en:{title:"Acids, bases and pH",body:"pH = −log[H⁺] measures acidity (0-14); 7 is neutral. Acids donate protons, bases accept them. Neutralizations produce salt and water."}},
+  {id:"redox",branch:"inorganica",level:"bachillerato",icon:"⚡",
+    es:{title:"Reacciones redox",body:"Oxidación es pérdida de electrones; reducción es ganancia. El agente oxidante se reduce y el reductor se oxida. Son la base de pilas, baterías, corrosión y electrólisis."},
+    en:{title:"Redox reactions",body:"Oxidation is loss of electrons; reduction is gain. They underpin cells, batteries, corrosion and electrolysis."}},
+  {id:"gases",branch:"fisica",level:"bachillerato",icon:"💨",
+    es:{title:"Leyes de los gases",body:"Boyle: P·V = cte. Charles: V/T = cte. Gay-Lussac: P/T = cte. Ley ideal: PV = nRT (R = 0.0821 atm·L/mol·K). Los gases reales se desvían a alta presión y baja temperatura."},
+    en:{title:"Gas laws",body:"Boyle: P·V = const. Charles: V/T = const. Ideal gas: PV = nRT. Real gases deviate at high pressure and low temperature."}},
+  {id:"termoquimica",branch:"fisica",level:"universidad",icon:"🔥",
+    es:{title:"Termoquímica y entalpía",body:"La entalpía (ΔH) mide el calor a presión constante: ΔH<0 exotérmica, ΔH>0 endotérmica. Ley de Hess: ΔH total es la suma de etapas. La energía libre de Gibbs ΔG = ΔH − TΔS predice la espontaneidad."},
+    en:{title:"Thermochemistry and enthalpy",body:"Enthalpy (ΔH) measures heat at constant pressure. Gibbs free energy ΔG = ΔH − TΔS predicts spontaneity: ΔG<0 spontaneous."}},
+  {id:"cinetica",branch:"fisica",level:"universidad",icon:"⏱️",
+    es:{title:"Cinética química",body:"Estudia la velocidad de reacción y sus factores: concentración, temperatura, superficie y catalizadores. La ley de velocidad v = k[A]ᵐ[B]ⁿ define el orden de reacción. La ecuación de Arrhenius k = A·e^(−Ea/RT)."},
+    en:{title:"Chemical kinetics",body:"Studies reaction rate and its factors. Rate law: v = k[A]ᵐ[B]ⁿ. Arrhenius equation: k = A·e^(−Ea/RT)."}},
+  {id:"equilibrio",branch:"fisica",level:"universidad",icon:"⚖️",
+    es:{title:"Equilibrio químico",body:"Las reacciones reversibles alcanzan equilibrio cuando las velocidades directa e inversa se igualan. Keq = [productos]/[reactivos]. El principio de Le Chatelier predice la respuesta a perturbaciones."},
+    en:{title:"Chemical equilibrium",body:"Reversible reactions reach equilibrium when forward and reverse rates equalize. Le Chatelier's principle predicts response to changes."}},
+  {id:"hibridacion",branch:"organica",level:"universidad",icon:"🔷",
+    es:{title:"Hibridación y geometría",body:"sp³: tetraédrico 109.5° (metano). sp²: trigonal plano 120° (eteno). sp: lineal 180° (etino). La teoría VSEPR predice la geometría molecular según pares de electrones."},
+    en:{title:"Hybridization and geometry",body:"sp³: tetrahedral 109.5° (methane). sp²: trigonal planar 120°. sp: linear 180°. VSEPR predicts molecular geometry."}},
+  {id:"hidrocarburos",branch:"organica",level:"bachillerato",icon:"⛽",
+    es:{title:"Hidrocarburos",body:"Alcanos (enlaces simples, CₙH₂ₙ₊₂), alquenos (doble enlace, CₙH₂ₙ), alquinos (triple enlace) y aromáticos (benceno). La nomenclatura IUPAC usa prefijos (met, et, prop, but) y sufijos (-ano, -eno, -ino)."},
+    en:{title:"Hydrocarbons",body:"Alkanes (single bonds), alkenes (double bond), alkynes (triple bond) and aromatics (benzene). IUPAC nomenclature uses prefixes and suffixes."}},
+  {id:"gruposfuncionales",branch:"organica",level:"universidad",icon:"🧬",
+    es:{title:"Grupos funcionales",body:"Átomos que dan propiedades características: alcoholes (−OH), aldehídos (−CHO), cetonas (C=O), ácidos carboxílicos (−COOH), ésteres (−COO−), aminas (−NH₂) y amidas (−CONH₂)."},
+    en:{title:"Functional groups",body:"Alcohols (−OH), aldehydes (−CHO), ketones (C=O), carboxylic acids (−COOH), esters, amines (−NH₂) and amides determine reactivity."}},
+  {id:"biomoleculas",branch:"bioquimica",level:"universidad",icon:"🧫",
+    es:{title:"Biomoléculas",body:"Moléculas de la vida: carbohidratos (energía), lípidos (membranas y reserva), proteínas (enzimas y estructura, hechas de aminoácidos) y ácidos nucleicos (ADN/ARN, información genética)."},
+    en:{title:"Biomolecules",body:"Carbohydrates (energy), lipids (membranes), proteins (enzymes, made of amino acids) and nucleic acids (DNA/RNA, genetic information)."}},
+  {id:"cuanticos",branch:"general",level:"universidad",icon:"🌀",
+    es:{title:"Números cuánticos",body:"Cuatro valores describen a un electrón: n (nivel), ℓ (forma s,p,d,f), mₗ (orientación) y mₛ (espín ±½). El principio de exclusión de Pauli prohíbe dos electrones con los mismos cuatro números."},
+    en:{title:"Quantum numbers",body:"Four values describe an electron: n (level), ℓ (shape s,p,d,f), mₗ (orientation) and mₛ (spin ±½). Pauli exclusion principle forbids identical quantum numbers."}}
+];
+
+const EXPERIMENTS=[
+  {id:"vinagre-bicarbonato",level:"secundaria",color:"#00F0FF",
+    es:{title:"Volcán: vinagre + bicarbonato",equation:"CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑",materials:["Vinagre (ácido acético)","Bicarbonato de sodio","Vaso o botella","Colorante (opcional)"],steps:["Coloca bicarbonato en el recipiente.","Agrega el vinagre rápidamente.","Observa la efervescencia de CO₂."],observation:"Se libera dióxido de carbono que produce abundante espuma. Reacción ácido-base que demuestra liberación de gas."},
+    en:{title:"Volcano: vinegar + baking soda",equation:"CH₃COOH + NaHCO₃ → CH₃COONa + H₂O + CO₂↑",materials:["Vinegar","Baking soda","Cup or bottle","Food dye (optional)"],steps:["Place baking soda in the container.","Quickly add the vinegar.","Watch the CO₂ fizzing."],observation:"Carbon dioxide is released producing abundant foam. An acid-base reaction demonstrating gas evolution."}},
+  {id:"llama",level:"bachillerato",color:"#FFB800",
+    es:{title:"Ensayo a la llama",equation:"Mⁿ⁺ + calor → emisión de luz (color característico)",materials:["Sales metálicas (Na, K, Cu, Li)","Mechero","Alambre de platino","HCl"],steps:["Limpia el alambre con HCl.","Toma una pequeña muestra de sal.","Acércala a la llama y observa el color."],observation:"Cada metal emite un color: sodio amarillo, potasio violeta, cobre verde-azulado, litio rojo."},
+    en:{title:"Flame test",equation:"Mⁿ⁺ + heat → light emission (characteristic color)",materials:["Metal salts (Na, K, Cu, Li)","Burner","Platinum wire","HCl"],steps:["Clean the wire with HCl.","Take a small salt sample.","Hold in the flame and observe."],observation:"Each metal emits a color: sodium yellow, potassium violet, copper blue-green, lithium red."}},
+  {id:"ph-indicador",level:"bachillerato",color:"#FF00AA",
+    es:{title:"Indicador de pH con col morada",equation:"Antocianinas + H⁺/OH⁻ → cambio de color",materials:["Col morada (repollo)","Agua caliente","Limón, jabón, bicarbonato"],steps:["Hierve la col para extraer el pigmento.","Reparte el líquido en vasos.","Agrega cada sustancia y observa."],observation:"El indicador cambia de rojo (ácido) a verde/amarillo (base), pasando por morado (neutro)."},
+    en:{title:"pH indicator with red cabbage",equation:"Anthocyanins + H⁺/OH⁻ → color change",materials:["Red cabbage","Hot water","Lemon, soap, baking soda"],steps:["Boil the cabbage to extract pigment.","Pour into cups.","Add each substance and observe."],observation:"Changes from red (acidic) to green/yellow (basic) through purple (neutral)."}},
+  {id:"electrolisis",level:"universidad",color:"#00FF66",
+    es:{title:"Electrólisis del agua",equation:"2H₂O → 2H₂↑ + O₂↑ (con corriente eléctrica)",materials:["Agua con electrolito (sal/sosa)","Fuente de corriente","Dos electrodos","Tubos de ensayo"],steps:["Sumerge los electrodos conectados.","Aplica voltaje.","Recoge los gases en cada electrodo."],observation:"En el cátodo (−) se forma hidrógeno y en el ánodo (+) oxígeno, en proporción 2:1."},
+    en:{title:"Electrolysis of water",equation:"2H₂O → 2H₂↑ + O₂↑ (with electric current)",materials:["Water with electrolyte","Power source","Two electrodes","Test tubes"],steps:["Submerge the connected electrodes.","Apply voltage.","Collect the gases at each electrode."],observation:"Hydrogen forms at the cathode (−) and oxygen at the anode (+) in a 2:1 ratio."}},
+  {id:"reloj-yodo",level:"universidad",color:"#A5B4FC",
+    es:{title:"Reloj de yodo (cinética)",equation:"Reacción oscilante: incoloro → azul intenso",materials:["Solución de yodato","Bisulfito de sodio","Almidón","Cronómetro"],steps:["Mezcla las soluciones a concentración controlada.","Inicia el cronómetro.","Espera el cambio súbito de color."],observation:"Tras unos segundos la mezcla cambia bruscamente a azul oscuro. Ilustra la cinética química."},
+    en:{title:"Iodine clock (kinetics)",equation:"Oscillating reaction: colorless → deep blue",materials:["Iodate solution","Sodium bisulfite","Starch","Stopwatch"],steps:["Mix solutions at controlled concentration.","Start the stopwatch.","Wait for the sudden color change."],observation:"After seconds the mixture abruptly turns dark blue. Illustrates chemical kinetics."}},
+  {id:"cristalizacion",level:"secundaria",color:"#FFD700",
+    es:{title:"Cristales de sal/azúcar",equation:"Solución saturada → cristales (evaporación)",materials:["Agua caliente","Sal o azúcar","Hilo y palito","Frasco"],steps:["Disuelve sal hasta saturar el agua caliente.","Cuelga un hilo dentro del frasco.","Espera días mientras evapora."],observation:"Al evaporarse el agua, el soluto se reorganiza en estructuras cristalinas ordenadas."},
+    en:{title:"Salt/sugar crystals",equation:"Saturated solution → crystals (evaporation)",materials:["Hot water","Salt or sugar","String and stick","Jar"],steps:["Dissolve salt until the hot water is saturated.","Hang a string inside the jar.","Wait days as it evaporates."],observation:"As water evaporates, the solute reorganizes into ordered crystalline structures."}}
+];
+
+const QUIZ_CATEGORIES=[
+  {id:"basico",es:"Conceptos básicos",en:"Basics",icon:"🎓"},
+  {id:"tabla",es:"Tabla periódica",en:"Periodic table",icon:"📊"},
+  {id:"calculos",es:"Cálculos y mol",en:"Calculations & mole",icon:"🧮"},
+  {id:"organica",es:"Química orgánica",en:"Organic chemistry",icon:"🔷"},
+  {id:"avanzado",es:"Avanzado",en:"Advanced",icon:"⚛️"}
+];
+const QUIZ_QUESTIONS={
+  basico:[
+    {es:{q:"¿Qué partícula tiene carga negativa?",o:["Protón","Neutrón","Electrón","Núcleo"]},en:{q:"Which particle has negative charge?",o:["Proton","Neutron","Electron","Nucleus"]},a:2},
+    {es:{q:"El número atómico (Z) representa el número de:",o:["Neutrones","Protones","Electrones de valencia","Isótopos"]},en:{q:"The atomic number (Z) is:",o:["Neutrons","Protons","Valence electrons","Isotopes"]},a:1},
+    {es:{q:"¿Cuál NO es un estado de la materia?",o:["Sólido","Plasma","Energía","Gas"]},en:{q:"Which is NOT a state of matter?",o:["Solid","Plasma","Energy","Gas"]},a:2},
+    {es:{q:"Una mezcla homogénea se llama:",o:["Compuesto","Disolución","Elemento","Suspensión"]},en:{q:"A homogeneous mixture is a:",o:["Compound","Solution","Element","Suspension"]},a:1},
+    {es:{q:"El símbolo químico del agua es:",o:["CO₂","H₂O","O₂","NaCl"]},en:{q:"The chemical formula of water is:",o:["CO₂","H₂O","O₂","NaCl"]},a:1}
+  ],
+  tabla:[
+    {es:{q:"¿Quién creó la tabla periódica moderna?",o:["Bohr","Dalton","Mendeléyev","Curie"]},en:{q:"Who created the modern periodic table?",o:["Bohr","Dalton","Mendeleev","Curie"]},a:2},
+    {es:{q:"Los elementos del grupo 18 son:",o:["Alcalinos","Halógenos","Gases nobles","Metaloides"]},en:{q:"Group 18 elements are:",o:["Alkali metals","Halogens","Noble gases","Metalloids"]},a:2},
+    {es:{q:"La electronegatividad aumenta hacia:",o:["Abajo-izquierda","Arriba-derecha","El centro","Abajo-derecha"]},en:{q:"Electronegativity increases toward:",o:["Bottom-left","Top-right","The center","Bottom-right"]},a:1},
+    {es:{q:"¿Cuántos elementos tiene la tabla periódica actual?",o:["108","118","92","120"]},en:{q:"How many elements are in the current table?",o:["108","118","92","120"]},a:1},
+    {es:{q:"El elemento Fe corresponde a:",o:["Flúor","Fermio","Hierro","Francio"]},en:{q:"The element Fe is:",o:["Fluorine","Fermium","Iron","Francium"]},a:2}
+  ],
+  calculos:[
+    {es:{q:"El número de Avogadro es aproximadamente:",o:["3.14×10⁸","6.022×10²³","1.6×10⁻¹⁹","9.8×10²³"]},en:{q:"Avogadro's number is approximately:",o:["3.14×10⁸","6.022×10²³","1.6×10⁻¹⁹","9.8×10²³"]},a:1},
+    {es:{q:"¿Cuántos moles hay en 36 g de agua (M=18 g/mol)?",o:["1 mol","2 mol","0.5 mol","18 mol"]},en:{q:"How many moles in 36 g of water (M=18)?",o:["1 mol","2 mol","0.5 mol","18 mol"]},a:1},
+    {es:{q:"En PV=nRT, el valor de R en atm·L/(mol·K) es:",o:["8.314","0.0821","1.0","22.4"]},en:{q:"In PV=nRT, R in atm·L/(mol·K) is:",o:["8.314","0.0821","1.0","22.4"]},a:1},
+    {es:{q:"El reactivo que se agota primero se llama:",o:["En exceso","Limitante","Catalizador","Producto"]},en:{q:"The reagent that runs out first is:",o:["Excess","Limiting","Catalyst","Product"]},a:1},
+    {es:{q:"pH = 3 indica una solución:",o:["Básica","Neutra","Ácida","Salina"]},en:{q:"pH = 3 indicates a solution that is:",o:["Basic","Neutral","Acidic","Saline"]},a:2}
+  ],
+  organica:[
+    {es:{q:"Los alcanos tienen enlaces:",o:["Dobles","Triples","Simples","Iónicos"]},en:{q:"Alkanes have bonds that are:",o:["Double","Triple","Single","Ionic"]},a:2},
+    {es:{q:"El grupo −OH caracteriza a los:",o:["Aldehídos","Alcoholes","Ácidos","Aminas"]},en:{q:"The −OH group characterizes:",o:["Aldehydes","Alcohols","Acids","Amines"]},a:1},
+    {es:{q:"La hibridación del carbono en el metano es:",o:["sp","sp²","sp³","d²sp³"]},en:{q:"Carbon hybridization in methane is:",o:["sp","sp²","sp³","d²sp³"]},a:2},
+    {es:{q:"El benceno es un hidrocarburo:",o:["Alcano","Aromático","Alquino","Cíclico saturado"]},en:{q:"Benzene is a hydrocarbon that is:",o:["Alkane","Aromatic","Alkyne","Saturated cyclic"]},a:1},
+    {es:{q:"El grupo −COOH corresponde a:",o:["Cetonas","Ácidos carboxílicos","Ésteres","Éteres"]},en:{q:"The −COOH group corresponds to:",o:["Ketones","Carboxylic acids","Esters","Ethers"]},a:1}
+  ],
+  avanzado:[
+    {es:{q:"ΔG < 0 indica una reacción:",o:["No espontánea","Espontánea","En equilibrio","Imposible"]},en:{q:"ΔG < 0 indicates a reaction that is:",o:["Non-spontaneous","Spontaneous","At equilibrium","Impossible"]},a:1},
+    {es:{q:"La oxidación es:",o:["Ganancia de e⁻","Pérdida de e⁻","Ganancia de protones","Pérdida de neutrones"]},en:{q:"Oxidation is:",o:["Gain of e⁻","Loss of e⁻","Gain of protons","Loss of neutrons"]},a:1},
+    {es:{q:"El principio de Le Chatelier se aplica al:",o:["Enlace iónico","Equilibrio químico","Número atómico","Espín"]},en:{q:"Le Chatelier's principle applies to:",o:["Ionic bonding","Chemical equilibrium","Atomic number","Spin"]},a:1},
+    {es:{q:"La energía de activación se relaciona con la velocidad mediante:",o:["Schrödinger","Arrhenius","Nernst","Planck"]},en:{q:"Activation energy relates to rate via:",o:["Schrödinger","Arrhenius","Nernst","Planck"]},a:1},
+    {es:{q:"El número cuántico de espín (mₛ) puede valer:",o:["0 o 1","±½","1 a n","−ℓ a +ℓ"]},en:{q:"The spin quantum number (mₛ) can be:",o:["0 or 1","±½","1 to n","−ℓ to +ℓ"]},a:1}
+  ]
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let lang = localStorage.getItem('atomiclab-lang')||'es';
+let simEl = ELEMENTS[5]; // Carbon
+let simSpeed = 3;
+let simView = 'bohr';
+let simAngle = 0;
+let simRAF = null;
+let activeElModal = null;
+let activeLabExp = null;
+let labRunning = false;
+let labBubbleInterval = null;
+let conceptLevelFilter = null;
+let conceptBranchFilter = null;
+let quizCat = null;
+let quizIdx = 0;
+let quizPicked = null;
+let quizScore = 0;
+let quizStreak = 0;
+let quizBestStreak = 0;
+let tutorOpen = false;
+let tutorApiKey = localStorage.getItem('atomiclab-apikey')||'';
+let tutorHistory = [];
+
+// ============================================================
+// UTILS
+// ============================================================
+function go(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'});}
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`${r},${g},${b}`;}
+function levelColor(l){return l==='secundaria'?'#00FF66':l==='bachillerato'?'#00F0FF':'#FF00AA';}
+function toggleLang(){lang=lang==='es'?'en':'es';localStorage.setItem('atomiclab-lang',lang);document.getElementById('lang-btn').textContent=lang.toUpperCase();refreshAll();}
+function toggleTheme(){/* theme toggle placeholder */}
+function toggleMobileMenu(){
+  const mn=document.getElementById('mobile-nav');
+  mn.style.display=mn.style.display==='flex'?'none':'flex';
+}
+
+// ============================================================
+// NAVBAR SCROLL
+// ============================================================
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>30);
+});
+
+// ============================================================
+// ATOM SIMULATOR
+// ============================================================
+const QUICK_ELS=[1,2,6,8,11,17,26,29,79,92];
+function buildQuickEls(){
+  const c=document.getElementById('quick-els');c.innerHTML='';
+  QUICK_ELS.forEach(z=>{
+    const el=ELEMENTS[z-1];
+    const b=document.createElement('button');
+    b.className='quick-el'+(el.n===simEl.n?' active':'');
+    b.textContent=el.s;
+    b.onclick=()=>selectSimEl(el);
+    c.appendChild(b);
+  });
+}
+function selectSimEl(el){
+  simEl=el;
+  updateSimUI();
+  buildQuickEls();
+  startAtomAnim();
+}
+function updateSimUI(){
+  const color=CATEGORY_COLORS[simEl.cat];
+  const shells=electronShells(simEl.n);
+  document.getElementById('sim-el-name').textContent=simEl[lang==='es'?'e':'en'];
+  const badge=document.getElementById('sim-el-badge');
+  badge.textContent=simEl.s;
+  badge.style.background=color+'22';badge.style.color=color;
+  document.getElementById('stat-protons').textContent=simEl.n;
+  document.getElementById('stat-neutrons').textContent=Math.round(simEl.mass)-simEl.n;
+  document.getElementById('stat-electrons').textContent=simEl.n;
+  document.getElementById('stat-shells').textContent=shells.length;
+  document.getElementById('sim-badge').innerHTML=`${simEl.s} · Z=${simEl.n}<br>${simEl.cfg}`;
+}
+function setView(v){
+  simView=v;
+  document.getElementById('view-bohr').classList.toggle('active',v==='bohr');
+  document.getElementById('view-cloud').classList.toggle('active',v==='cloud');
+}
+function setSpeed(v){simSpeed=Number(v);document.getElementById('speed-label').textContent=v;}
+
+function startAtomAnim(){
+  if(simRAF)cancelAnimationFrame(simRAF);
+  const canvas=document.getElementById('atom-canvas');
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const size=Math.min(rect.width||400,rect.height||400);
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=size*dpr;canvas.height=size*dpr;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+  const cx=size/2,cy=size/2;
+  function draw(){
+    ctx.clearRect(0,0,size,size);
+    const color=CATEGORY_COLORS[simEl.cat];
+    const shells=electronShells(simEl.n);
+    // Nucleus glow
+    const ng=ctx.createRadialGradient(cx,cy,2,cx,cy,26);
+    ng.addColorStop(0,color);ng.addColorStop(1,'transparent');
+    ctx.fillStyle=ng;ctx.beginPath();ctx.arc(cx,cy,26,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=28;
+    ctx.beginPath();ctx.arc(cx,cy,13,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;
+    // Nucleus symbol
+    ctx.fillStyle='#000';
+    ctx.font=`bold 11px 'JetBrains Mono',monospace`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(simEl.s,cx,cy);
+    const maxR=size/2-16,baseR=44;
+    const step=shells.length>1?(maxR-baseR)/shells.length:0;
+    shells.forEach((count,i)=>{
+      const r=baseR+step*(i+1);
+      // Orbit ring
+      ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();
+      if(simView==='cloud'){ctx.fillStyle=color+'18';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();}
+      const dir=i%2===0?1:-1;
+      for(let e=0;e<count;e++){
+        const a=simAngle*dir*(1/(i+1))+(e/count)*Math.PI*2;
+        const ex=cx+Math.cos(a)*r,ey=cy+Math.sin(a)*r;
+        ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=8;
+        ctx.beginPath();ctx.arc(ex,ey,simView==='cloud'?2:3,0,Math.PI*2);ctx.fill();
+        ctx.shadowBlur=0;
+      }
+    });
+    simAngle+=simSpeed*0.004;
+    simRAF=requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ============================================================
+// PERIODIC TABLE
+// ============================================================
+function buildPeriodicTable(){
+  // Legend
+  const legend=document.getElementById('table-legend');
+  legend.innerHTML='';
+  Object.entries(CATEGORY_COLORS).forEach(([k,c])=>{
+    const span=document.createElement('span');
+    span.className='legend-item';
+    span.innerHTML=`<span class="legend-dot" style="background:${c}"></span>${lang==='es'?CATEGORY_NAMES_ES[k]:CATEGORY_NAMES_EN[k]}`;
+    legend.appendChild(span);
+  });
+  // Grid
+  const grid=document.getElementById('periodic-grid');
+  grid.innerHTML='';
+  ELEMENTS.forEach(el=>{
+    const color=CATEGORY_COLORS[el.cat];
+    const btn=document.createElement('button');
+    btn.className='el-cell';
+    btn.style.gridColumn=el.col;btn.style.gridRow=el.row;
+    btn.style.borderColor=color+'55';btn.style.color=color;
+    btn.innerHTML=`<span class="el-num">${el.n}</span><span class="el-sym">${el.s}</span>`;
+    btn.onmouseenter=()=>btn.style.boxShadow=`0 0 16px ${color}`;
+    btn.onmouseleave=()=>btn.style.boxShadow='';
+    btn.onclick=()=>openElModal(el);
+    grid.appendChild(btn);
+  });
+}
+function openElModal(el){
+  activeElModal=el;
+  const color=CATEGORY_COLORS[el.cat];
+  document.getElementById('modal-el-box').style.borderColor=color;
+  document.getElementById('modal-el-box').style.color=color;
+  document.getElementById('modal-el-n').textContent=el.n;
+  document.getElementById('modal-el-s').textContent=el.s;
+  document.getElementById('modal-el-name').textContent=lang==='es'?el.e:el.en;
+  const catEl=document.getElementById('modal-el-cat');
+  catEl.textContent=lang==='es'?CATEGORY_NAMES_ES[el.cat]:CATEGORY_NAMES_EN[el.cat];
+  catEl.style.background=color+'22';catEl.style.color=color;
+  document.getElementById('modal-el-z').textContent=el.n;
+  document.getElementById('modal-el-mass').textContent=el.mass;
+  document.getElementById('modal-el-period').textContent=el.row<=7?el.row:(el.row===9?6:7);
+  document.getElementById('modal-el-group').textContent=el.row>7?'—':el.col;
+  document.getElementById('modal-el-cfg').textContent=el.cfg;
+  document.getElementById('el-modal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeElModal(e){
+  if(e&&e.target!==document.getElementById('el-modal'))return;
+  document.getElementById('el-modal').classList.add('hidden');
+  document.body.style.overflow='';
+}
+function simulateFromModal(){
+  if(!activeElModal)return;
+  selectSimEl(activeElModal);
+  closeElModal();
+  go('sim');
+}
+
+// ============================================================
+// CONCEPTS
+// ============================================================
+const LEVELS=['secundaria','bachillerato','universidad'];
+const BRANCHES=['general','inorganica','organica','fisica','analitica','bioquimica'];
+const BRANCH_LABELS={es:{general:'General',inorganica:'Inorgánica',organica:'Orgánica',fisica:'Físico-química',analitica:'Analítica',bioquimica:'Bioquímica'},en:{general:'General',inorganica:'Inorganic',organica:'Organic',fisica:'Physical',analitica:'Analytical',bioquimica:'Biochemistry'}};
+const LEVEL_LABELS={es:{secundaria:'Secundaria',bachillerato:'Bachillerato',universidad:'Universidad'},en:{secundaria:'High School',bachillerato:'Senior High',universidad:'University'}};
+
+function buildConcepts(){
+  // Level filters
+  const lf=document.getElementById('level-filters');
+  lf.innerHTML=`<button class="filter-btn${!conceptLevelFilter?' active':''}" onclick="setLevelFilter(null)">Todos los niveles</button>`;
+  LEVELS.forEach(l=>{
+    const b=document.createElement('button');
+    b.className='filter-btn'+(conceptLevelFilter===l?' active':'');
+    b.textContent=LEVEL_LABELS[lang][l];
+    b.onclick=()=>setLevelFilter(l);
+    lf.appendChild(b);
+  });
+  // Branch filters
+  const bf=document.getElementById('branch-filters');
+  bf.innerHTML=`<button class="filter-btn${!conceptBranchFilter?' active-branch':''}" onclick="setBranchFilter(null)" style="${!conceptBranchFilter?'border-color:var(--accent);color:var(--accent);background:rgba(0,240,255,.08)':''}">Todas las ramas</button>`;
+  BRANCHES.forEach(b=>{
+    const btn=document.createElement('button');
+    btn.className='filter-btn'+(conceptBranchFilter===b?' active-branch':'');
+    if(conceptBranchFilter===b){btn.style.borderColor='var(--accent)';btn.style.color='var(--accent)';btn.style.background='rgba(0,240,255,.08)';}
+    btn.textContent=BRANCH_LABELS[lang][b];
+    btn.onclick=()=>setBranchFilter(b);
+    bf.appendChild(btn);
+  });
+  // Cards
+  const grid=document.getElementById('concepts-grid');
+  grid.innerHTML='';
+  const filtered=CONCEPTS.filter(c=>(!conceptLevelFilter||c.level===conceptLevelFilter)&&(!conceptBranchFilter||c.branch===conceptBranchFilter));
+  filtered.forEach(c=>{
+    const lc=levelColor(c.level);
+    const card=document.createElement('div');
+    card.className='concept-card';
+    card.innerHTML=`
+      <div class="concept-card-head">
+        <span style="font-size:1.5rem">${c.icon}</span>
+        <span class="concept-level-badge font-mono" style="background:${lc}22;color:${lc}">${LEVEL_LABELS[lang][c.level]}</span>
+      </div>
+      <div class="concept-branch font-mono">${BRANCH_LABELS[lang][c.branch]}</div>
+      <div class="concept-title font-head">${c[lang].title}</div>
+      <div class="concept-body" id="cbody-${c.id}">${c[lang].body}</div>
+      <div class="concept-toggle font-mono" id="ctog-${c.id}">+ Leer más</div>
+    `;
+    card.onclick=()=>toggleConcept(c.id);
+    grid.appendChild(card);
+  });
+}
+function setLevelFilter(l){conceptLevelFilter=l;buildConcepts();}
+function setBranchFilter(b){conceptBranchFilter=b;buildConcepts();}
+function toggleConcept(id){
+  const body=document.getElementById(`cbody-${id}`);
+  const tog=document.getElementById(`ctog-${id}`);
+  const open=body.classList.toggle('expanded');
+  tog.textContent=open?'— Cerrar':'+ Leer más';
+}
+
+// ============================================================
+// VIRTUAL LAB
+// ============================================================
+function buildLab(){
+  const grid=document.getElementById('exp-grid');
+  grid.innerHTML='';
+  EXPERIMENTS.forEach(exp=>{
+    const lc=levelColor(exp.level);
+    const btn=document.createElement('button');
+    btn.className='exp-card';
+    btn.innerHTML=`
+      <div class="exp-glow" style="background:${exp.color}"></div>
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="${exp.color}" stroke-width="1.5"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>
+      <span class="exp-level font-mono" style="background:${lc}22;color:${lc}">${LEVEL_LABELS[lang][exp.level]}</span>
+      <div class="exp-title font-head">${exp[lang].title}</div>
+      <div class="exp-eq font-mono">${exp[lang].equation}</div>
+    `;
+    btn.onclick=()=>openLabModal(exp);
+    grid.appendChild(btn);
+  });
+}
+function openLabModal(exp){
+  activeLabExp=exp;labRunning=false;
+  document.getElementById('lab-modal-title').textContent=exp[lang].title;
+  const eqEl=document.getElementById('lab-modal-eq');
+  eqEl.textContent=exp[lang].equation;eqEl.style.color=exp.color;
+  const liq=document.getElementById('reaction-liquid');
+  liq.style.height='30%';liq.style.background=`linear-gradient(to top,${exp.color},${exp.color}33)`;
+  document.getElementById('reaction-status').textContent='○ idle';
+  document.getElementById('reaction-status').style.color=exp.color;
+  document.getElementById('bubbles-container').innerHTML='';
+  document.getElementById('run-btn').disabled=false;
+  document.getElementById('run-btn').innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Iniciar experimento`;
+  const mats=document.getElementById('lab-materials');
+  mats.innerHTML=exp[lang].materials.map(m=>`<li>${m}</li>`).join('');
+  const steps=document.getElementById('lab-steps');
+  steps.innerHTML=exp[lang].steps.map((s,i)=>`<li><span class="step-num font-mono">${i+1}.</span>${s}</li>`).join('');
+  document.getElementById('lab-observation').textContent=exp[lang].observation;
+  document.getElementById('lab-modal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function closeLabModal(e){
+  if(e&&e.target!==document.getElementById('lab-modal'))return;
+  if(labBubbleInterval)clearInterval(labBubbleInterval);
+  document.getElementById('lab-modal').classList.add('hidden');
+  document.body.style.overflow='';
+}
+function runExperiment(){
+  if(labRunning||!activeLabExp)return;
+  labRunning=true;
+  const btn=document.getElementById('run-btn');
+  btn.disabled=true;
+  btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reacción en curso...`;
+  document.getElementById('reaction-status').textContent='● Reaccionando...';
+  const color=activeLabExp.color;
+  const liq=document.getElementById('reaction-liquid');
+  liq.style.height='85%';
+  // Bubbles
+  const bc=document.getElementById('bubbles-container');
+  bc.innerHTML='';
+  for(let i=0;i<14;i++){
+    const b=document.createElement('div');
+    b.className='bubble';
+    b.style.left=`${10+i*6}%`;
+    b.style.background=color;
+    b.style.animationDelay=`${i*0.12}s`;
+    bc.appendChild(b);
+  }
+  setTimeout(()=>{
+    liq.style.height='55%';
+    document.getElementById('reaction-status').textContent='✓ Completada';
+    setTimeout(()=>{
+      labRunning=false;
+      btn.disabled=false;
+      btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg> Repetir`;
+      bc.innerHTML='';
+    },800);
+  },3200);
+}
+
+// ============================================================
+// QUIZ
+// ============================================================
+function buildQuizCats(){
+  const c=document.getElementById('quiz-cats');
+  c.innerHTML='';
+  QUIZ_CATEGORIES.forEach(cat=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-cat-btn';
+    const count=QUIZ_QUESTIONS[cat.id].length;
+    btn.innerHTML=`
+      <div class="quiz-cat-icon">${cat.icon}</div>
+      <div>
+        <div class="quiz-cat-name font-head">${cat[lang]}</div>
+        <div class="quiz-cat-count font-mono">${count} preguntas</div>
+      </div>
+    `;
+    btn.onclick=()=>startQuiz(cat.id);
+    c.appendChild(btn);
+  });
+}
+function startQuiz(catId){
+  quizCat=catId;quizIdx=0;quizPicked=null;quizScore=0;quizStreak=0;quizBestStreak=0;
+  document.getElementById('quiz-cats-view').classList.add('hidden');
+  document.getElementById('quiz-result-view').classList.add('hidden');
+  document.getElementById('quiz-play-view').classList.remove('hidden');
+  renderQuestion();
+}
+function renderQuestion(){
+  const questions=QUIZ_QUESTIONS[quizCat];
+  const q=questions[quizIdx];
+  const total=questions.length;
+  document.getElementById('quiz-bar').style.width=`${(quizIdx/total)*100}%`;
+  document.getElementById('quiz-qnum').textContent=`Pregunta ${quizIdx+1}/${total}`;
+  document.getElementById('quiz-streak').textContent=quizStreak;
+  document.getElementById('quiz-q').textContent=q[lang].q;
+  quizPicked=null;
+  const opts=document.getElementById('quiz-opts');
+  opts.innerHTML='';
+  q[lang].o.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-option';
+    btn.innerHTML=`<span>${opt}</span>`;
+    btn.onclick=()=>pickAnswer(i);
+    opts.appendChild(btn);
+  });
+  const nx=document.getElementById('quiz-next');
+  nx.classList.add('hidden');
+}
+function pickAnswer(i){
+  if(quizPicked!==null)return;
+  quizPicked=i;
+  const q=QUIZ_QUESTIONS[quizCat][quizIdx];
+  const opts=document.querySelectorAll('.quiz-option');
+  const isNext=quizIdx+1>=QUIZ_QUESTIONS[quizCat].length;
+  opts.forEach((btn,idx)=>{
+    if(idx===q.a){btn.classList.add('correct');btn.innerHTML+=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`;}
+    else if(idx===i&&i!==q.a){btn.classList.add('wrong');btn.innerHTML+=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>`;}
+    else btn.classList.add('dimmed');
+    btn.disabled=true;
+  });
+  if(i===q.a){quizScore++;quizStreak++;if(quizStreak>quizBestStreak)quizBestStreak=quizStreak;}
+  else quizStreak=0;
+  document.getElementById('quiz-streak').textContent=quizStreak;
+  const nx=document.getElementById('quiz-next');
+  nx.textContent=isNext?'Ver resultado →':'Siguiente →';
+  nx.classList.remove('hidden');
+}
+function nextQuestion(){
+  const questions=QUIZ_QUESTIONS[quizCat];
+  if(quizIdx+1>=questions.length){showResult();}
+  else{quizIdx++;renderQuestion();}
+}
+function showResult(){
+  const total=QUIZ_QUESTIONS[quizCat].length;
+  document.getElementById('quiz-play-view').classList.add('hidden');
+  document.getElementById('quiz-result-view').classList.remove('hidden');
+  document.getElementById('result-score').textContent=`${quizScore}/${total}`;
+  document.getElementById('result-correct').textContent=quizScore;
+  document.getElementById('result-streak').textContent=quizBestStreak;
+}
+function retryQuiz(){startQuiz(quizCat);}
+function backToCategories(){
+  document.getElementById('quiz-result-view').classList.add('hidden');
+  document.getElementById('quiz-play-view').classList.add('hidden');
+  document.getElementById('quiz-cats-view').classList.remove('hidden');
+}
+
+// ============================================================
+// AI TUTOR
+// ============================================================
+function toggleTutor(){
+  tutorOpen=!tutorOpen;
+  const panel=document.getElementById('tutor-panel');
+  panel.classList.toggle('hidden',!tutorOpen);
+  if(tutorOpen&&tutorHistory.length===0)addTutorMsg('ai','¡Hola! Soy Catalix, tu tutor de química. Pregúntame sobre átomos, reacciones, ecuaciones, orgánica, lo que necesites. ¿En qué te ayudo hoy?');
+  if(tutorApiKey)document.getElementById('api-key-notice').classList.add('hidden');
+}
+function saveApiKey(){
+  const k=document.getElementById('api-key-input').value.trim();
+  if(k){tutorApiKey=k;localStorage.setItem('atomiclab-apikey',k);document.getElementById('api-key-notice').classList.add('hidden');}
+}
+function addTutorMsg(role,content){
+  tutorHistory.push({role,content});
+  const msgs=document.getElementById('tutor-messages');
+  const div=document.createElement('div');
+  div.className=`tutor-msg ${role==='user'?'user':'ai'}`;
+  div.textContent=content;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+async function sendTutorMsg(){
+  const input=document.getElementById('tutor-input');
+  const text=input.value.trim();
+  if(!text)return;
+  if(!tutorApiKey){alert('Por favor ingresa tu API key de Anthropic en el panel del tutor.');return;}
+  input.value='';
+  addTutorMsg('user',text);
+  const btn=document.getElementById('tutor-send');
+  btn.disabled=true;
+  const aiDiv=document.createElement('div');
+  aiDiv.className='tutor-msg ai thinking';
+  aiDiv.textContent='Pensando...';
+  document.getElementById('tutor-messages').appendChild(aiDiv);
+  document.getElementById('tutor-messages').scrollTop=99999;
+  try{
+    const msgs=tutorHistory.filter(m=>m.role==='user'||m.role==='assistant').map(m=>({role:m.role==='ai'?'assistant':m.role,content:m.content}));
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':tutorApiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:1000,
+        system:`Eres Catalix, un tutor de química amigable y experto. Responde en ${lang==='es'?'español':'inglés'}. Sé claro, usa ejemplos concretos, y adapta tu nivel al contexto de la pregunta.`,
+        messages:msgs
+      })
+    });
+    const data=await res.json();
+    if(data.error){throw new Error(data.error.message);}
+    const reply=data.content?.[0]?.text||'No pude generar una respuesta.';
+    aiDiv.classList.remove('thinking');aiDiv.textContent=reply;
+    tutorHistory.push({role:'ai',content:reply});
+  }catch(e){
+    aiDiv.classList.remove('thinking');aiDiv.textContent='⚠️ Error: '+e.message;
+  }finally{btn.disabled=false;document.getElementById('tutor-messages').scrollTop=99999;}
+}
+
+// ============================================================
+// REFRESH ALL (lang change)
+// ============================================================
+function refreshAll(){
+  buildPeriodicTable();
+  buildConcepts();
+  buildLab();
+  buildQuizCats();
+  updateSimUI();
+  // Reset quiz if language changed mid-game
+  if(quizCat){document.getElementById('quiz-cats-view').classList.remove('hidden');document.getElementById('quiz-play-view').classList.add('hidden');document.getElementById('quiz-result-view').classList.add('hidden');quizCat=null;}
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  buildQuickEls();
+  updateSimUI();
+  setTimeout(startAtomAnim,100);
+  buildPeriodicTable();
+  buildConcepts();
+  buildLab();
+  buildQuizCats();
+  if(tutorApiKey)document.getElementById('api-key-notice').classList.add('hidden');
+  document.getElementById('api-key-input').value=tutorApiKey;
+  // Spin anim for run button
+  const style=document.createElement('style');
+  style.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(style);
+  // Resize simulator canvas on window resize
+  window.addEventListener('resize',()=>{if(simRAF)startAtomAnim();});
+});
+</script>
+</body>
+</html>
